@@ -26,6 +26,7 @@
       <el-menu-item index="/vibe/review/trend-analysis">趋势分析</el-menu-item>
       <el-menu-item index="/candidate">股票筛选</el-menu-item>
       <el-menu-item index="/vibe/intel/radar">资讯雷达</el-menu-item>
+      <el-menu-item index="/vibe/intel/reports">研报雷达</el-menu-item>
     </el-sub-menu>
 
     <el-sub-menu index="/screening">

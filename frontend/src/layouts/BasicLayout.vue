@@ -110,7 +110,8 @@ const keepAliveComponents = computed(() => [
   'ReviewEmotion',       // 短线情绪
   'TrendAnalysis',       // 趋势分析（内嵌三 Tab 各自 KeepAlive）
   'CandidateScreening',  // 股票筛选（保留选中行业与结果，返回不重算）
-  'Radar'                // 资讯雷达
+  'Radar',               // 资讯雷达
+  'ResearchRadar'        // 研报雷达
 ])
 
 // 移动端判断

@@ -1285,6 +1285,62 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logger.error(f"❌ 交易日历任务注册失败（忽略）: {e}", exc_info=True)
 
+        # 研报雷达：每日 Tushare report_rc 全市场快照（Tushare 限频 1 次/分钟，仅此一处调用）
+        try:
+            import asyncio as _asyncio_snapshot
+
+            from app.services.research_radar_service import snapshot_tushare_reports
+
+            async def _snapshot_research_reports():
+                try:
+                    from datetime import timedelta as _td
+
+                    end = now_tz().date()
+                    start = end - _td(days=7)
+                    result = await _asyncio_snapshot.to_thread(
+                        snapshot_tushare_reports,
+                        start_date=start.strftime("%Y%m%d"),
+                        end_date=end.strftime("%Y%m%d"),
+                    )
+                    logger.info(f"📄 [APScheduler] 研报快照完成: {result}")
+                except Exception as e:
+                    logger.error(f"❌ [APScheduler] 研报快照失败: {e}", exc_info=True)
+
+            scheduler.add_job(
+                _snapshot_research_reports,
+                CronTrigger(hour=20, minute=10, timezone=get_tz()),
+                id="research_report_snapshot",
+                name="研报雷达·Tushare 研报快照",
+                replace_existing=True,
+            )
+            logger.info("📄 研报雷达研报快照任务已注册: 20:10")
+        except Exception as e:
+            logger.error(f"❌ 研报快照任务注册失败（忽略）: {e}", exc_info=True)
+
+        # 研报雷达：启动预热（缓存为空时后台构建默认榜，避免首个用户等 16s）
+        try:
+            from datetime import timedelta as _timedelta
+
+            from app.services.research_radar_service import get_research_radar as _get_research_radar
+
+            async def _warm_research_radar():
+                for _sc in ("stock", "industry", "macro"):
+                    try:
+                        await _get_research_radar(_sc, 3)
+                    except Exception as e:
+                        logger.warning(f"研报雷达预热 {_sc} 失败: {e}")
+
+            scheduler.add_job(
+                _warm_research_radar,
+                "date",
+                run_date=now_tz() + _timedelta(seconds=25),
+                id="research_radar_warmup",
+                replace_existing=True,
+            )
+            logger.info("📄 研报雷达启动预热任务已注册: 25s 后")
+        except Exception as e:
+            logger.warning(f"研报雷达预热任务注册失败（忽略）: {e}")
+
         # 设置调度器实例到服务中，以便API可以管理任务
         # 注意：必须在 scheduler.start() 之前设置，避免 start 与 set 之间的窗口期 API 无可用实例
         set_scheduler_instance(scheduler)
@@ -1723,6 +1779,11 @@ app.include_router(news_data.router, tags=["news-data"])
 app.include_router(social_media.router, tags=["social-media"])
 app.include_router(internal_messages.router, tags=["internal-messages"])
 app.include_router(vibe_router.router, tags=["vibe-research"])
+
+# 研报雷达（资讯雷达下方新增：研报价值榜 + 详情 + 刷新）
+from app.routers import research_radar as research_radar_router
+
+app.include_router(research_radar_router.router, tags=["research-radar"])
 # 宏观快扫（盘前）路由
 from app.routers import macro as macro_router
 

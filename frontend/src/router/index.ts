@@ -211,6 +211,16 @@ const routes: RouteRecordRaw[] = [
           parentTitle: '市场',
           requiresAuth: true
         }
+      },
+      {
+        path: 'intel/reports',
+        name: 'IntelReports',
+        component: () => import('@/views/Vibe/Intel/ResearchRadar.vue'),
+        meta: {
+          title: '研报雷达',
+          parentTitle: '市场',
+          requiresAuth: true
+        }
       }
     ]
   },

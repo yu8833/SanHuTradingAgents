@@ -705,6 +705,64 @@ export interface RadarData {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 研报雷达
+// ---------------------------------------------------------------------------
+
+export interface ResearchReportItem {
+  info_code: string
+  title: string
+  stock_code: string
+  stock_name: string
+  industry: string
+  org: string
+  analysts: string[]
+  publish_date: string
+  rating: string | null
+  rating_prev: string | null
+  rating_change: 'first' | 'upgrade' | 'maintain' | 'downgrade' | 'unknown'
+  target_price: number | null
+  current_price: number | null
+  upside_pct: number | null
+  eps_forecast: { y1: number | null; y2: number | null; y3: number | null }
+  eps_period?: string | null
+  pages: number | null
+  score: number | null
+  grade: 'S' | 'A' | 'B' | 'C' | null
+  source?: 'eastmoney' | 'tushare'
+  factors?: Record<string, number>
+  reasons: string[]
+  pdf_url: string
+}
+
+export interface ResearchRadarKpis {
+  total: number
+  listed: number
+  observation?: number
+  with_target: number
+  first_coverage: number
+  hot_industry: string
+}
+
+export interface ResearchRadarData {
+  generated_at: string
+  cached: boolean
+  degraded?: boolean
+  window_days: number
+  source_status: { eastmoney: string; tushare: string }
+  kpis: ResearchRadarKpis
+  facets?: { industries: { name: string; count: number }[] }
+  items: ResearchReportItem[]
+}
+
+export interface ResearchRadarParams {
+  scope?: 'stock' | 'industry' | 'macro'
+  window?: number
+  industry?: string
+  tag?: string
+  limit?: number
+}
+
 export type BottleneckLevel = 'high' | 'mid' | 'low'
 
 export interface SectorLink {
@@ -1029,6 +1087,28 @@ export const vibeApi = {
   async refreshRadar() {
     clearCache('/api/vibe/radar')
     return ApiClient.post<RadarData>('/api/vibe/radar/refresh')
+  },
+
+  // 研报雷达：价值榜（按 scope 分个股/行业/宏观）
+  async getResearchRadar(params: ResearchRadarParams = {}) {
+    return cachedGet<ResearchRadarData>(
+      '/api/vibe/research-radar', params as Record<string, any>, 600000, { timeout: 60000 }
+    )
+  },
+
+  // 研报雷达：详情（东财字段 + Tushare 指标 + 同花顺一致预期）
+  async getResearchReportDetail(info_code: string, code: string, date = '', org = '') {
+    return ApiClient.get<any>(
+      '/api/vibe/research-radar/detail', { info_code, code, date, org }, { timeout: 30000 }
+    )
+  },
+
+  // 研报雷达：强制刷新（需登录；后端 5 分钟防抖）
+  async refreshResearchRadar(scope: 'stock' | 'industry' | 'macro' = 'stock') {
+    clearCache('/api/vibe/research-radar')
+    return ApiClient.post<ResearchRadarData>(
+      '/api/vibe/research-radar/refresh', undefined, { params: { scope }, timeout: 120000 }
+    )
   },
 
   async getAnnouncements(code: string, limit = 15) {
