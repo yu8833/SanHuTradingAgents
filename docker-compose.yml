@@ -1,5 +1,3 @@
-version: '3.8'
-
 # SanHuTradingAgents Docker Compose配置
 # 支持前后端分离部署
 

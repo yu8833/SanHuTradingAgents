@@ -17,6 +17,7 @@
 - **短线情绪**：涨停梯队、连板高度、封板率/炸板率、晋级率等情绪指标
 - **概念分析**：概念涨跌双向条形图 + 资金流入/流出双榜，概念代码直达同花顺详情
 - **资讯雷达**：12 赛道 108 个 RSS 源资讯聚合，行业维度分类浏览
+- **研报雷达**：东财研报发现 + Tushare 指标交叉，按 6 因子价值分排序分档（S/A/B/C），支持个股 / 行业 / 宏观三视图、目标价覆盖 / 首次覆盖 / 深度过滤，C（观察）档默认折叠；全程标注数据来源与快照新鲜度，只做信息归集与排序
 
 ### 🎯 核心交易主线（候选池 → 自选 → 交易 → 分析 → 策略）
 
@@ -89,7 +90,7 @@
 | **消息队列** | Redis Queue |
 | **任务调度** | APScheduler |
 | **部署方式** | Docker + Docker Compose |
-| **数据源** | Tushare + AkShare + BaoStock（三级容灾）+ 多市场（A股/港股/美股） |
+| **数据源** | Tushare + AkShare + BaoStock（三级容灾）+ 多市场（A股/港股/美股）+ 东方财富研报 |
 
 ## 🚀 快速开始
 
@@ -145,6 +146,7 @@ SanHuTradingAgents/
 │   │   ├── monitor_service.py    # 监控中心规则引擎（含三买三卖自动执行）
 │   │   ├── paper_executor.py     # 共享纸面交易执行入口
 │   │   ├── screening_service.py  # 选股服务
+│   │   ├── research_radar_service.py # 研报雷达（东财研报发现 + Tushare 指标交叉 + 6因子价值评分）
 │   │   ├── macro/                # 宏观快扫（快照/规则引擎/LLM解读/财经日历）
 │   │   ├── plan_generation_service.py # 当日计划生成流水线（后台任务+SSE进度）
 │   │   ├── data_sources/         # 多数据源适配（Tushare/AkShare/BaoStock）
@@ -159,6 +161,7 @@ SanHuTradingAgents/
 │   ├── routers/
 │   │   ├── war_room.py           # 当日计划 / 盘中指导 / 当日成交聚合 API
 │   │   ├── macro.py              # 宏观快扫 API
+│   │   ├── research_radar.py     # 研报雷达 API（榜单 / 详情 / 刷新）
 │   │   └── ...（分析/选股/候选池/监控/复盘/模拟交易等）
 │   ├── worker/                   # 异步任务 Worker（分析/回测/数据同步）
 │   └── main.py                   # 应用入口
@@ -171,7 +174,7 @@ SanHuTradingAgents/
 │       │   ├── PaperTrading/     # 模拟交易 + 交易复盘
 │       │   ├── Portfolio/        # 持仓追踪（投资组合主页）
 │       │   ├── Screening/        # 策略（三买三卖/常用策略/回测）
-│       │   ├── Vibe/             # 市场研判（综合研判/大盘看板/情绪/概念/资讯）
+│       │   ├── Vibe/             # 市场研判（综合研判/大盘看板/情绪/概念/资讯/研报）
 │       │   ├── Tasks/            # 任务中心（定时任务调度）
 │       │   └── System/           # 系统管理
 │       ├── components/           # 公共组件
